@@ -125,57 +125,13 @@ def get_enquiry_report(enquiries):
     }
 def find_person_matches(enquiries, enquiry_id):
 
-    enquiry_map = {
-        enquiry["enquiry_id"]: enquiry
-        for enquiry in enquiries
-    }
+    groups = find_duplicate_groups(enquiries)
 
-    if enquiry_id not in enquiry_map:
-        return None
+    for group in groups:
 
-    visited = {enquiry_id}
+        for enquiry in group:
 
-    queue = [(enquiry_id, "Starting enquiry")]
+            if enquiry["enquiry_id"] == enquiry_id:
+                return group
 
-    result = []
-
-    while queue:
-        current_id, matched_by = queue.pop(0)
-
-        current = enquiry_map[current_id]
-
-        result.append({
-            "enquiry": current,
-            "matched_by": matched_by
-        })
-
-        for enquiry in enquiries:
-
-            other_id = enquiry["enquiry_id"]
-
-            if other_id in visited:
-                continue
-
-            phone1 = normalize_phone(current["phone"])
-            phone2 = normalize_phone(enquiry["phone"])
-
-            email1 = normalize_email(current["email"])
-            email2 = normalize_email(enquiry["email"])
-
-            reasons = []
-
-            if phone1 and phone2 and phone1 == phone2:
-                reasons.append("Phone")
-
-            if email1 and email2 and email1 == email2:
-                reasons.append("Email")
-
-            if reasons:
-                visited.add(other_id)
-
-                queue.append((
-                    other_id,
-                    reasons
-                ))
-
-    return result
+    return None
